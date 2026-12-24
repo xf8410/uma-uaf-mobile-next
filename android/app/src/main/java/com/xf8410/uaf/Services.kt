@@ -18,6 +18,7 @@ class FrameWatchService : Service() {
     @Volatile private var busy = false
     @Volatile private var soLoop = false
     private var started = false
+    private var lastSoLine = ""
     /** 自动开 UAF 帧：未 active 每 3s 探测（先查 /uaf/status 或 /status，
      *  通且未 active 才调 /uaf-on 防重复），active 后每 15s 只查 status
      *  更新 written；状态行广播主界面+悬浮窗。so 3.32.9 待真机冒烟。 */
@@ -26,8 +27,10 @@ class FrameWatchService : Service() {
         Thread {
             while (soLoop) {
                 val probe = SoClient.probeOnce()
+                val line = SoClient.statusLine(probe)
+                if (line != lastSoLine) { lastSoLine = line; AppLog.log("so", line) }
                 sendBroadcast(Intent(ACTION_SO_STATUS)
-                    .putExtra("line", SoClient.statusLine(probe)))
+                    .putExtra("line", line))
                 try { Thread.sleep(if (probe is SoClient.Probe.Active) 15000 else 3000) }
                 catch (e: InterruptedException) { break }
             }
@@ -43,6 +46,9 @@ class FrameWatchService : Service() {
                         val t0 = System.currentTimeMillis()
                         val out = NativeBridge.handleFrame(frame.json)
                         Engine.lastElapsedMs = System.currentTimeMillis() - t0
+                        AppLog.log("frame", "file=${frame.fileName} 来源=${frame.sourceLabel}" +
+                            " 档位=${Engine.searchN} 核=${Engine.actualThreads()}" +
+                            " 耗时=${Engine.lastElapsedMs}ms " + DecisionSummary.summarize(out))
                         sendBroadcast(Intent(ACTION_DECISION)
                             .putExtra("json", out)
                             .putExtra("frame", frame.json)
@@ -50,6 +56,8 @@ class FrameWatchService : Service() {
                             .putExtra("source", frame.sourceLabel)
                             .putExtra("file", frame.fileName)
                             .putExtra("path", frame.path))
+                    } catch (e: Exception) {
+                        AppLog.error("frame", "帧处理异常 file=${frame.fileName}", e)
                     } finally { busy = false }
                 }.start()
             }
@@ -57,13 +65,16 @@ class FrameWatchService : Service() {
         }
     }
     override fun onCreate() { super.onCreate()
+        AppLog.init(this)
+        AppLog.log("app", AppLog.version() + " 监听服务启动 档位=${Engine.searchN}" +
+            " 核=${Engine.actualThreads()} 日志=Download/uma_so/uaf/logs/")
         val ch = NotificationChannel("watch", "帧监听", NotificationManager.IMPORTANCE_LOW)
         getSystemService(NotificationManager::class.java).createNotificationChannel(ch)
         startForeground(1, Notification.Builder(this, "watch")
             .setContentTitle("UAF 监听中")
             .setContentText("hachimi/uaf（优先）+ Download/uma_so/uaf")
             .setSmallIcon(android.R.drawable.ic_dialog_info).build())
-        Thread { Engine.ensure(this) }.start()
+        Thread { val s = Engine.ensure(this); AppLog.log("engine", s) }.start()
     }
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!started) { started = true; handler.post(tick) }
@@ -213,7 +224,7 @@ class OverlayService : Service() {
             background = bg(Color.argb(218, 255, 255, 255), 28f)
         }
         val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val titleTv = tv("UAF AI · v0.3.0（拖我移动）", 15f, Color.rgb(27, 94, 32), true).apply {
+        val titleTv = tv("UAF AI · v0.3.1（拖我移动）", 15f, Color.rgb(27, 94, 32), true).apply {
             layoutParams = LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
