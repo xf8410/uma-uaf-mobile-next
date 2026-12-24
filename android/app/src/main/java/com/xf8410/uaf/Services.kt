@@ -81,7 +81,11 @@ class FrameWatchService : Service() {
         startSoLoop()
         return START_STICKY
     }
-    override fun onDestroy() { handler.removeCallbacks(tick); started = false; soLoop = false; super.onDestroy() }
+    override fun onDestroy() {
+        AppLog.log("app", "帧监听服务停止：" + SoClient.CLOSE_KEEPS_FRAME_ON +
+            "（so 已开的帧开关不随 App 关闭而关；游戏重启后需重新启动监听才会自动再开）")
+        handler.removeCallbacks(tick); started = false; soLoop = false; super.onDestroy()
+    }
     override fun onBind(i: Intent?) = null
     companion object {
         const val ACTION_DECISION = "com.xf8410.uaf.DECISION"
@@ -388,7 +392,11 @@ class OverlayService : Service() {
         topRow.addView(tv("×", 13f, Color.rgb(255, 85, 85)).apply {
             setPadding(dp(6), 0, dp(6), 0)
             setOnClickListener {
-                stopService(Intent(this@OverlayService, FrameWatchService::class.java))
+                // 只关悬浮窗：帧监听服务继续保活探测帧开关（游戏/so 重启后
+                // 自动重开），不关 so 帧开关，帧继续保存。要全停监听去
+                // 主界面点「停止监听+悬浮窗」。
+                AppLog.log("app", "关闭悬浮窗（监听继续）：" +
+                    SoClient.CLOSE_KEEPS_FRAME_ON)
                 stopSelf()
             }
         })
@@ -457,6 +465,7 @@ class OverlayService : Service() {
         refresh()
     }
     override fun onDestroy() {
+        AppLog.log("app", "悬浮窗服务销毁：" + SoClient.CLOSE_KEEPS_FRAME_ON)
         runCatching { unregisterReceiver(rx) }
         root?.let { runCatching { wm?.removeView(it) } }
         super.onDestroy()

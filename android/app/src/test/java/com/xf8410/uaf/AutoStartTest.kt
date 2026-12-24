@@ -43,6 +43,14 @@ class AutoStartTest {
         assertTrue(waiting.contains("等待游戏/so")); assertTrue(waiting.contains("连接被拒"))
         assertTrue(waiting.contains("/uaf/status")); assertTrue(waiting.contains("待真机冒烟"))
     }
+    @Test fun closeNeverTurnsFrameSwitchOff() {
+        // 关闭路径哨兵：SoClient 不得有任何关帧开关的端点常量，
+        // 关闭文案必须明示帧开关保持开启、帧继续保存。
+        val fields = SoClient::class.java.declaredFields.map { it.name }
+        assertTrue(fields.none { it.contains("OFF") })
+        assertTrue(SoClient.CLOSE_KEEPS_FRAME_ON.contains("不关 so 帧开关"))
+        assertTrue(SoClient.CLOSE_KEEPS_FRAME_ON.contains("帧继续保存"))
+    }
     @Test fun endpointsAndGamePackage() {
         assertEquals("jp.co.cygames.umamusume", SoClient.GAME_PACKAGE)
         assertEquals("http://127.0.0.1:18765/uaf-on", SoClient.URL_ON)

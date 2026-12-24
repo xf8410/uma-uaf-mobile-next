@@ -23,6 +23,10 @@ object SoClient {
     const val GAME_PACKAGE = "jp.co.cygames.umamusume"
     const val BASE = "http://127.0.0.1:18765"
     const val URL_ON = "$BASE/uaf-on"
+    /** 关闭口径：关悬浮窗/停监听都不关 so 帧开关，本 App 没有关帧
+     *  开关的端点调用；帧开关保持开启，so 继续写帧保存。 */
+    const val CLOSE_KEEPS_FRAME_ON =
+        "关闭不关 so 帧开关：帧开关保持开启，帧继续保存"
     const val URL_STATUS = "$BASE/uaf/status"
     const val URL_STATUS_FALLBACK = "$BASE/status"
 
