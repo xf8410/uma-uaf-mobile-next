@@ -275,7 +275,7 @@ pub fn normalize_raw_frame(frame_json: &str) -> String {
     let evals = raw.pointer("/chara_subset/evaluation_info_array")
         .and_then(Value::as_array).cloned().unwrap_or_default();
     if !obj.contains_key("lianghua_outgoingUsed") || !obj.contains_key("lianghua_outgoingStage") {
-        let cards: Vec<i64> = obj.pointer("/baseGame/cardId").and_then(Value::as_array)
+        let cards: Vec<i64> = obj.get("baseGame").and_then(|b| b.get("cardId")).and_then(Value::as_array)
             .map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default();
         let pos = cards.iter().position(|id| *id == 30188 || *id == 10104);
         let (used, stage) = match pos {
@@ -298,7 +298,7 @@ pub fn normalize_raw_frame(frame_json: &str) -> String {
         }
     }
     if !obj.contains_key("uaf_rankGainIncreased") {
-        if let Some(turn) = obj.pointer("/baseGame/turn").and_then(Value::as_i64) {
+        if let Some(turn) = obj.get("baseGame").and_then(|b| b.get("turn")).and_then(Value::as_i64) {
             if turn <= 1 { obj.insert("uaf_rankGainIncreased".into(), json!(false)); }
         }
     }
