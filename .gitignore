@@ -1,0 +1,9 @@
+engine/
+android/app/src/main/assets/data-uaf/
+android/app/src/main/assets/samples/
+android/app/src/main/assets/data-version.txt
+android/app/src/main/jniLibs/
+android/app/build/
+android/.gradle/
+rust/uaf-mobile/target/
+*.apk

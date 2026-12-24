@@ -1,0 +1,19 @@
+{
+ "scenarioId": 7,
+ "fiveStatus": [
+  900,
+  800,
+  700,
+  600,
+  500
+ ],
+ "fiveStatusLimit": [
+  1200,
+  1200,
+  1200,
+  1200,
+  1200
+ ],
+ "skillPt": 500,
+ "turn": 77
+}

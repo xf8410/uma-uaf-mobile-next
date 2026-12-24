@@ -1,0 +1,28 @@
+[package]
+name = "uaf-mobile"
+version = "0.1.0"
+edition = "2021"
+# 手机决策库：真引擎接线。决策本体复用 uaf-ai::OnlineSession，不重写机制。
+# 引擎源码由 CI checkout 到仓库根 engine/（xf8410/umaai-uaf master 钉版
+# 8fe7865，已同步上游 LaplaceTor/umaai-uaf 8fe7865 + umaai_next 子模块）；
+# 本地不运行克隆仓代码，验证走 CI。
+# umaai 关 default-features 去掉 file-channel/notify 桌面文件监听（帧由
+# App 双目录监听后以 JSON 字符串喂入）；uaf-ai/uaf-core 经引擎 workspace
+# 依赖引用 umaai，CI 对 engine/Cargo.toml 同步关默认 feature 并校验
+# notify 不进依赖图（见 .github/workflows/android.yml）。
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+uaf-ai = { path = "../../engine/crates/uaf-ai" }
+uaf-core = { path = "../../engine/crates/uaf-core" }
+umaai = { path = "../../engine/umaai_next/crates/umaai", default-features = false, features = ["parallel"] }
+umaai-core = { path = "../../engine/umaai_next/crates/umaai-core" }
+anyhow = "1"
+serde_json = "1"
+rayon = "1.12"
+jni = "0.21"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
