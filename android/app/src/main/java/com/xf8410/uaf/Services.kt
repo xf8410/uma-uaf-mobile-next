@@ -216,8 +216,8 @@ class OverlayService : Service() {
             columnsRow?.addView(cell)
         }
         sceneTv?.text = PanelData.board(frameJson, decisionJson).lines().take(2).joinToString("｜")
-        sceneTv?.visibility =
-            if (sceneTv?.text.isNullOrBlank()) View.GONE else View.VISIBLE
+        val sceneVisible = !sceneTv?.text.isNullOrBlank()
+        sceneTv?.visibility = if (sceneVisible) View.VISIBLE else View.GONE
         statusTv?.text = Engine.perfLine() + "｜" + soLine +
             if (sourceLine.isNotEmpty()) "｜$sourceLine" else ""
         // 底部小字入口：点开才展开详情，默认不占屏
@@ -250,7 +250,7 @@ class OverlayService : Service() {
         scrollBox?.visibility = if (showDetail) View.VISIBLE else View.GONE
         val vis = if (collapsed) View.GONE else View.VISIBLE
         columnsRow?.visibility = vis
-        sceneTv?.visibility = if (collapsed) View.GONE else sceneTv?.visibility
+        if (collapsed) sceneTv?.visibility = View.GONE
         statusTv?.visibility = vis
         entryRow?.visibility = vis
         foldBtn?.text = if (collapsed) "▶" else "▼"
