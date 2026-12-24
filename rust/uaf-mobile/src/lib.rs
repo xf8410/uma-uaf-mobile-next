@@ -195,12 +195,138 @@ fn int_array(v: Option<&Value>, len: usize, lo: i64, hi: i64) -> bool {
     }
 }
 
+
+/// 首帧对账派生（2026-12-25 真机 frame-t1-5 + 日志）：
+/// so 3.32.9 帧只有 baseGame/uaf_trainingColor/uaf_trainingLevel/
+/// uaf_winHistory/uaf_xiangtanRemain + raw_scenario，App 因此拒绝。
+/// raw 内实物足够派生缺段，不填猜测默认值：
+/// - personDistribution：home_info 当前五槽 training_partner_array，
+///   target_id 1..=6 为卡组位（转 0..=5），102 理事长/103 记者/
+///   111 非卡凉花（master single_mode_unique_chara scenario7 实物）；
+///   未知 partner id 不派生，继续 fail-closed。
+/// - uaf_buffActivated：三色等级总和 /50 档（master stance
+///   total_sport_rank=50..500、引擎 check_new_buff 同口径）；
+///   uaf_buffNum：effected_stance_array 按 stance_id 百位 genre
+///   （101..110/201..210/301..310）汇总 remain_count。
+/// - lianghua：卡组含 30188/10104 时取其 evaluation_info
+///   story_step=已用出行、is_outing 或 story_step>0 为已解锁 stage2，
+///   否则 stage0；无凉花卡为 0/0（非卡人头口径）。
+/// - uaf_rankGainIncreased（上回合未训练）：仅 turn<=1 可由开局
+///   确定为 false；中途首帧无跨帧证据不派生（so 3.32.10 跨帧补）。
+/// - persons：evaluation 羁绊 + home tips_event_partner 标记 hint。
+pub fn normalize_raw_frame(frame_json: &str) -> String {
+    let Ok(mut root) = serde_json::from_str::<Value>(frame_json) else {
+        return frame_json.to_string();
+    };
+    let Some(obj) = root.as_object_mut() else { return frame_json.to_string() };
+    let Some(raw) = obj.get("raw_scenario").cloned() else { return frame_json.to_string() };
+    let home_cmds = raw.pointer("/home_info/command_info_array")
+        .and_then(Value::as_array).cloned().unwrap_or_default();
+    let sport_cmd = |cid: i64| -> Option<(i64, i64)> {
+        let (c, t) = (cid / 100 - 20, cid % 100);
+        ((1..=3).contains(&c) && (1..=5).contains(&t)).then_some((c, t))
+    };
+    if !obj.contains_key("personDistribution") {
+        let mut rows: [Option<Vec<i64>>; 5] = Default::default();
+        let mut ok = true;
+        for item in &home_cmds {
+            let Some(cid) = item.get("command_id").and_then(Value::as_i64) else { continue };
+            let Some((_, target)) = sport_cmd(cid) else { continue };
+            let Some(partners) = item.get("training_partner_array").and_then(Value::as_array) else { ok = false; break };
+            let mut row = Vec::new();
+            for pid in partners {
+                match pid.as_i64() {
+                    Some(1..=6) => row.push(pid.as_i64().unwrap() - 1),
+                    Some(102) | Some(103) | Some(111) => row.push(pid.as_i64().unwrap()),
+                    _ => { ok = false; break; }
+                }
+            }
+            if !ok { break; }
+            rows[(target - 1) as usize] = Some(row);
+        }
+        if ok && rows.iter().all(Option::is_some) {
+            obj.insert("personDistribution".into(), json!(rows.into_iter().map(Option::unwrap).collect::<Vec<_>>()));
+        }
+    }
+    if !obj.contains_key("uaf_buffActivated") {
+        if let Some(levels) = obj.get("uaf_trainingLevel").and_then(Value::as_array) {
+            if levels.len() == 15 && levels.iter().all(|x| x.as_i64().is_some()) {
+                let act: Vec<i64> = (0..3).map(|c| {
+                    let total: i64 = levels[c*5..c*5+5].iter().filter_map(Value::as_i64).sum();
+                    (total / 50).min(10)
+                }).collect();
+                obj.insert("uaf_buffActivated".into(), json!(act));
+            }
+        }
+    }
+    if !obj.contains_key("uaf_buffNum") {
+        if let Some(stances) = raw.pointer("/sport_data_set/effected_stance_array").and_then(Value::as_array) {
+            let mut num = [0i64; 3]; let mut ok = true;
+            for st in stances {
+                let (Some(id), Some(remain)) = (st.get("stance_id").and_then(Value::as_i64),
+                    st.get("remain_count").and_then(Value::as_i64)) else { ok = false; break };
+                let genre = id / 100; let tier = id % 100;
+                if !(1..=3).contains(&genre) || !(1..=10).contains(&tier) || remain < 0 { ok = false; break; }
+                num[(genre - 1) as usize] += remain;
+            }
+            if ok { obj.insert("uaf_buffNum".into(), json!(num)); }
+        }
+    }
+    let evals = raw.pointer("/chara_subset/evaluation_info_array")
+        .and_then(Value::as_array).cloned().unwrap_or_default();
+    if !obj.contains_key("lianghua_outgoingUsed") || !obj.contains_key("lianghua_outgoingStage") {
+        let cards: Vec<i64> = obj.pointer("/baseGame/cardId").and_then(Value::as_array)
+            .map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default();
+        let pos = cards.iter().position(|id| *id == 30188 || *id == 10104);
+        let (used, stage) = match pos {
+            None => (0, 0),
+            Some(i) => {
+                let ev = evals.iter().find(|e| e.get("target_id").and_then(Value::as_i64) == Some(i as i64 + 1));
+                match ev {
+                    Some(ev) => {
+                        let used = ev.get("story_step").and_then(Value::as_i64).unwrap_or(-1);
+                        let outing = ev.get("is_outing").and_then(Value::as_i64).unwrap_or(0);
+                        (used, if used > 0 || outing != 0 { 2 } else { 0 })
+                    }
+                    None => (-1, -1),
+                }
+            }
+        };
+        if (0..=5).contains(&used) {
+            obj.entry("lianghua_outgoingUsed").or_insert(json!(used));
+            obj.entry("lianghua_outgoingStage").or_insert(json!(stage));
+        }
+    }
+    if !obj.contains_key("uaf_rankGainIncreased") {
+        if let Some(turn) = obj.pointer("/baseGame/turn").and_then(Value::as_i64) {
+            if turn <= 1 { obj.insert("uaf_rankGainIncreased".into(), json!(false)); }
+        }
+    }
+    if !obj.contains_key("persons") && !evals.is_empty() {
+        let mut hints = [false; 6];
+        for item in &home_cmds {
+            if let Some(tips) = item.get("tips_event_partner_array").and_then(Value::as_array) {
+                for pid in tips { if let Some(1..=6) = pid.as_i64() { hints[(pid.as_i64().unwrap()-1) as usize] = true; } }
+            }
+        }
+        let persons: Vec<Value> = (1..=6i64).map(|target| {
+            let friendship = evals.iter()
+                .find(|e| e.get("target_id").and_then(Value::as_i64) == Some(target))
+                .and_then(|e| e.get("evaluation")).and_then(Value::as_i64).unwrap_or(0);
+            json!({"friendship": friendship, "is_hint": hints[(target-1) as usize]})
+        }).collect();
+        obj.insert("persons".into(), json!(persons));
+    }
+    root.to_string()
+}
+
 /// 帧齐全校验（fail-closed）：顶层 baseGame + uaf_* 扩展段齐全且
 /// 形态合法才放行决策；缺失/非法逐项列出，不拿默认账本冒充。
 /// persons / skillHints 可选（缺失走上游静态先验，口径已登记）。
 pub fn classify_frame(frame_json: &str) -> Result<FrameClass, String> {
+    let normalized = normalize_raw_frame(frame_json);
     let root: Value =
-        serde_json::from_str(frame_json).map_err(|e| format!("帧不是合法 JSON：{e}"))?;
+        serde_json::from_str(&normalized).map_err(|e| format!("帧不是合法 JSON：{e}"))?;
     let obj = root
         .as_object()
         .ok_or_else(|| "帧顶层不是 JSON 对象".to_string())?;
@@ -289,6 +415,8 @@ pub fn classify_frame(frame_json: &str) -> Result<FrameClass, String> {
 /// 喂一帧 JSON 返回决策 JSON（引擎信封十字段原样）。
 /// 未初始化 / 帧不齐全 / 引擎 panic 一律 error JSON，fail-closed。
 pub fn handle_frame_json(frame_json: &str) -> String {
+    let normalized = normalize_raw_frame(frame_json);
+    let frame_json = normalized.as_str();
     let class = match classify_frame(frame_json) {
         Ok(c) => c,
         Err(msg) => return error_json(&msg),
@@ -454,6 +582,42 @@ mod tests {
             classify_frame(&complete_frame().to_string()),
             Ok(FrameClass::Turn)
         );
+    }
+
+
+    #[test]
+    fn raw_first_frame_derived_and_classified() {
+        // 真机首帧形态（脱敏构造）：缺 6 段、raw_scenario 齐全
+        let f = json!({
+            "baseGame": {"scenarioId":7,"turn":1,"cardId":[30188,30311,30165,30322,30264,30289]},
+            "uaf_trainingColor":[2,2,3,1,1],
+            "uaf_trainingLevel":vec![1;15],
+            "uaf_winHistory":vec![0;75],
+            "uaf_xiangtanRemain":3,
+            "raw_scenario":{
+                "sport_data_set":{"effected_stance_array":[]},
+                "home_info":{"command_info_array":[
+                    {"command_id":2201,"training_partner_array":[2],"tips_event_partner_array":[]},
+                    {"command_id":2202,"training_partner_array":[5],"tips_event_partner_array":[]},
+                    {"command_id":2303,"training_partner_array":[4,102],"tips_event_partner_array":[]},
+                    {"command_id":2104,"training_partner_array":[],"tips_event_partner_array":[]},
+                    {"command_id":2105,"training_partner_array":[1,3,6],"tips_event_partner_array":[1]}
+                ]},
+                "chara_subset":{"evaluation_info_array":[
+                    {"target_id":1,"evaluation":25,"is_outing":0,"story_step":0},
+                    {"target_id":2,"evaluation":35,"is_outing":0,"story_step":0}
+                ]}
+            }
+        });
+        let n: Value = serde_json::from_str(&normalize_raw_frame(&f.to_string())).unwrap();
+        assert_eq!(n["personDistribution"], json!([[1],[4],[3,102],[],[0,2,5]]));
+        assert_eq!(n["uaf_buffActivated"], json!([0,0,0]));
+        assert_eq!(n["uaf_buffNum"], json!([0,0,0]));
+        assert_eq!(n["lianghua_outgoingUsed"], json!(0));
+        assert_eq!(n["lianghua_outgoingStage"], json!(0));
+        assert_eq!(n["uaf_rankGainIncreased"], json!(false));
+        assert_eq!(n["persons"][0]["is_hint"], json!(true));
+        assert_eq!(classify_frame(&f.to_string()), Ok(FrameClass::Turn));
     }
 
     #[test]
