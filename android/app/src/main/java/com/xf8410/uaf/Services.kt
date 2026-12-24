@@ -296,7 +296,7 @@ class OverlayService : Service() {
         }
         val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
             setPadding(dp(30), 0, dp(30), 0) }
-        val titleTv = tv("UAF AI v0.3.2", 15f, Color.rgb(27, 94, 32), true).apply {
+        val titleTv = tv("UAF AI", 15f, Color.rgb(27, 94, 32), true).apply {
             isSingleLine = true
             ellipsize = android.text.TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0,

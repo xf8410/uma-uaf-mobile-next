@@ -1,6 +1,6 @@
 plugins{id 'com.android.application';id 'org.jetbrains.kotlin.android'}
 android{namespace 'com.xf8410.uaf';compileSdk 34
- defaultConfig{applicationId 'com.xf8410.uaf';minSdk 26;targetSdk 34;versionCode 6;versionName '0.3.2'
+ defaultConfig{applicationId 'com.xf8410.uaf';minSdk 26;targetSdk 34;versionCode 7;versionName '0.3.3'
   ndk{abiFilters 'arm64-v8a'}}
  signingConfigs{fixed{storeFile file(System.getenv('ANDROID_KEYSTORE_FILE') ?: 'missing-keystore.p12');storeType 'PKCS12';storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD');keyAlias System.getenv('ANDROID_KEY_ALIAS');keyPassword System.getenv('ANDROID_KEY_PASSWORD')}}
  buildTypes{
