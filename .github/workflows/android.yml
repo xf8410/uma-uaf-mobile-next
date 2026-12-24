@@ -229,8 +229,8 @@ jobs:
         run: |
           TAG="app-$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
           gh release create "$TAG" android/app/build/outputs/apk/debug/app-debug.apk \
-            --title "UAF手机版 v0.3.0 上游8fe7865新机制/新蒸馏权重+8192搜索+五选+运气 APK $TAG" \
-            --notes "v0.3.0 上游新版：引擎直钉 LaplaceTor/umaai-uaf 8fe7865（比旧版2927fa5新增6提交：机制修复/价值与APEX标定/4卡组ExIt+PKPO蒸馏新权重/粗筛预剪2.84x提速/高峰固有等补齐），新权重与新配置由CI从引擎仓拷入。接真帧：自动拉起游戏后先查 127.0.0.1:18765/uaf/status（404/405 回退 /status 的 UAF 字段），未 active 才调 /uaf-on（与 matsuri-on 分开、防重复），游戏/so 没起自动重试状态行明示；面板/状态行明示帧来源（真帧双目录完整路径+文件名 vs 样本帧试算非真机帧），真帧缺扩展段逐项报错不拿样本冒充。内嵌 UAF 真引擎（LaplaceTor/umaai-uaf 8fe7865，蒸馏默认开、凉花301884/9044），默认搜索8192、8核可降档，普通悬浮面板首选+五选 CE 分差+运气 p90/luck_z/quit。缺口如实：so 3.32.9 待真机冒烟，/uaf-on 是否真产帧落双目录未验证，首测别用主号；8192耗时发热未真机验证。只显示推荐、手动点，不自动化代玩。固定签名版（新仓新固定签名）：与旧仓v0.2.1签名不同，须先卸载旧版再装本版一次，之后本仓新版可直接覆盖升级。Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --title "UAF手机版 v0.3.1 上游8fe7865新机制/新蒸馏权重+8192搜索+五选+运气 APK $TAG" \
+            --notes "v0.3.1 上游新版：引擎直钉 LaplaceTor/umaai-uaf 8fe7865（比旧版2927fa5新增6提交：机制修复/价值与APEX标定/4卡组ExIt+PKPO蒸馏新权重/粗筛预剪2.84x提速/高峰固有等补齐），新权重与新配置由CI从引擎仓拷入。接真帧：自动拉起游戏后先查 127.0.0.1:18765/uaf/status（404/405 回退 /status 的 UAF 字段），未 active 才调 /uaf-on（与 matsuri-on 分开、防重复），游戏/so 没起自动重试状态行明示；面板/状态行明示帧来源（真帧双目录完整路径+文件名 vs 样本帧试算非真机帧），真帧缺扩展段逐项报错不拿样本冒充。内嵌 UAF 真引擎（LaplaceTor/umaai-uaf 8fe7865，蒸馏默认开、凉花301884/9044），默认搜索8192、8核可降档，普通悬浮面板首选+五选 CE 分差+运气 p90/luck_z/quit。缺口如实：so 3.32.9 待真机冒烟，/uaf-on 是否真产帧落双目录未验证，首测别用主号；8192耗时发热未真机验证。只显示推荐、手动点，不自动化代玩。固定签名版（新仓新固定签名）：与旧仓v0.2.1签名不同，须先卸载旧版再装本版一次，之后本仓新版可直接覆盖升级。Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
             || gh release upload "$TAG" android/app/build/outputs/apk/debug/app-debug.apk --clobber
           gh release edit "$TAG" --prerelease=false --latest
           gh release view "$TAG" --json url,assets,isPrerelease
