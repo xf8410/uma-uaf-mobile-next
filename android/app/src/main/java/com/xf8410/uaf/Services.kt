@@ -95,7 +95,9 @@ class FrameWatchService : Service() {
  *  无悬浮窗权限时不 addView。 */
 class OverlayService : Service() {
     private var wm: WindowManager? = null
-    private var root: LinearLayout? = null
+    private var root: FrameLayout? = null
+    private var panelW = 0
+    private var panelH = 0
     private var headerTv: TextView? = null
     private var statusTv: TextView? = null
     private var columnsRow: LinearLayout? = null
@@ -166,7 +168,7 @@ class OverlayService : Service() {
         columnsRow?.visibility = vis; scrollBox?.visibility = vis; tabRow?.visibility = vis
         miniTv?.visibility = if (collapsed) View.VISIBLE else View.GONE
         foldBtn?.text = if (collapsed) "展开" else "折叠"
-        params?.let { it.width = panelWidth(); root?.let { r -> runCatching { wm?.updateViewLayout(r, it) } } }
+        applySize()
     }
     private fun markTabs() {
         val row = tabRow ?: return
@@ -178,8 +180,78 @@ class OverlayService : Service() {
         }
     }
 
-    private fun panelWidth(): Int =
-        (resources.displayMetrics.widthPixels * if (collapsed) 0.62 else 0.78).toInt()
+    private fun dp(v: Int): Int = (resources.displayMetrics.density * v).toInt()
+    private fun defaultW(): Int = (resources.displayMetrics.widthPixels * 0.82).toInt()
+    private fun defaultH(): Int = (resources.displayMetrics.heightPixels * 0.52).toInt()
+    /** 应用记住的尺寸：折叠只留标题+小条（高度自适应），展开恢复上次宽高。 */
+    private fun applySize() {
+        val p = params ?: return
+        if (panelW <= 0) panelW = defaultW()
+        if (panelH <= 0) panelH = defaultH()
+        val dm = resources.displayMetrics
+        panelW = panelW.coerceIn(dp(220), dm.widthPixels)
+        panelH = panelH.coerceIn(dp(180), dm.heightPixels)
+        p.width = panelW
+        p.height = if (collapsed) WindowManager.LayoutParams.WRAP_CONTENT else panelH
+        p.x = p.x.coerceIn(0, (dm.widthPixels - panelW).coerceAtLeast(0))
+        p.y = p.y.coerceIn(0, (dm.heightPixels - dp(60)).coerceAtLeast(0))
+        root?.let { runCatching { wm?.updateViewLayout(it, p) } }
+    }
+    private fun saveGeometry() {
+        val p = params ?: return
+        getSharedPreferences("overlay", MODE_PRIVATE).edit()
+            .putInt("x", p.x).putInt("y", p.y)
+            .putInt("w", panelW).putInt("h", panelH).apply()
+    }
+    /** 四角缩放热区：平时全隐藏（透明但可触），手指摸到某个角
+     *  该角十字手柄才跳出来，一次只跳一个，拖动缩放（对边不动，
+     *  左/上角同时改位置），松手消失。尺寸与位置记住；
+     *  折叠时拖角自动展开看尺寸。 */
+    private fun cornerHandle(symbol: String, left: Boolean, top: Boolean): TextView {
+        val h = TextView(this).apply {
+            text = symbol; textSize = 17f; gravity = Gravity.CENTER
+            setTextColor(Color.WHITE)
+            background = bg(Color.argb(175, 46, 125, 50), 14f)
+            setPadding(0, 0, 0, 0)
+            alpha = 0f // 平时隐藏，摸到该角才跳出来
+            layoutParams = FrameLayout.LayoutParams(dp(38), dp(38)).apply {
+                gravity = (if (top) Gravity.TOP else Gravity.BOTTOM) or
+                    (if (left) Gravity.START else Gravity.END)
+            }
+        }
+        var downX = 0f; var downY = 0f
+        var sx = 0; var sy = 0; var sw = 0; var sh = 0
+        h.setOnTouchListener { _, e ->
+            val p = params ?: return@setOnTouchListener false
+            val dm = resources.displayMetrics
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    h.alpha = 1f // 只跳被摸到的这一个
+                    downX = e.rawX; downY = e.rawY
+                    sx = p.x; sy = p.y; sw = panelW; sh = panelH; true }
+                MotionEvent.ACTION_MOVE -> {
+                    if (collapsed) { collapsed = false
+                        getSharedPreferences("overlay", MODE_PRIVATE).edit()
+                            .putBoolean("collapsed", false).apply(); refresh() }
+                    val dx = (e.rawX - downX).toInt(); val dy = (e.rawY - downY).toInt()
+                    var nw = (if (left) sw - dx else sw + dx).coerceIn(dp(220), dm.widthPixels)
+                    var nx = if (left) sx + sw - nw else sx
+                    if (nx < 0) { nw += nx; nx = 0 }
+                    if (nx + nw > dm.widthPixels) nw = dm.widthPixels - nx
+                    var nh = (if (top) sh - dy else sh + dy).coerceIn(dp(180), dm.heightPixels)
+                    var ny = if (top) sy + sh - nh else sy
+                    if (ny < 0) { nh += ny; ny = 0 }
+                    if (ny + nh > dm.heightPixels) nh = dm.heightPixels - ny
+                    panelW = nw; panelH = nh; p.x = nx; p.y = ny
+                    p.width = nw; p.height = nh
+                    root?.let { runCatching { wm?.updateViewLayout(it, p) } }; true }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    h.alpha = 0f; saveGeometry(); true }
+                else -> false
+            }
+        }
+        return h
+    }
     /** 标题栏拖动：移动悬浮窗并记住位置（折叠小条同样可拖）。 */
     private fun attachDrag(handle: View) {
         var downX = 0f; var downY = 0f; var startX = 0; var startY = 0
@@ -193,11 +265,10 @@ class OverlayService : Service() {
                     p.x = (startX + (e.rawX - downX)).toInt()
                         .coerceIn(0, (dm.widthPixels - p.width).coerceAtLeast(0))
                     p.y = (startY + (e.rawY - downY)).toInt()
-                        .coerceIn(0, (dm.heightPixels - 120).coerceAtLeast(0))
+                        .coerceIn(0, (dm.heightPixels - dp(60)).coerceAtLeast(0))
                     root?.let { runCatching { wm?.updateViewLayout(it, p) } }; true }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    getSharedPreferences("overlay", MODE_PRIVATE).edit()
-                        .putInt("x", p.x).putInt("y", p.y).apply(); true }
+                    saveGeometry(); true }
                 else -> false
             }
         }
@@ -220,24 +291,33 @@ class OverlayService : Service() {
         wm = getSystemService(WindowManager::class.java)
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 14, 20, 14)
+            setPadding(dp(16), dp(10), dp(16), dp(10))
             background = bg(Color.argb(218, 255, 255, 255), 28f)
         }
-        val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val titleTv = tv("UAF AI · v0.3.1（拖我移动）", 15f, Color.rgb(27, 94, 32), true).apply {
+        val titleRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(30), 0, dp(30), 0) }
+        val titleTv = tv("UAF AI v0.3.2", 15f, Color.rgb(27, 94, 32), true).apply {
+            isSingleLine = true
+            ellipsize = android.text.TextUtils.TruncateAt.END
             layoutParams = LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         titleRow.addView(titleTv)
         foldBtn = Button(this).apply {
-            text = "折叠"; textSize = 13f
+            text = "折叠"; textSize = 13f; minWidth = 0; minimumWidth = 0
+            setPadding(dp(6), 0, dp(6), 0)
+            layoutParams = LinearLayout.LayoutParams(dp(58),
+                LinearLayout.LayoutParams.WRAP_CONTENT)
             setOnClickListener { collapsed = !collapsed
                 getSharedPreferences("overlay", MODE_PRIVATE).edit()
                     .putBoolean("collapsed", collapsed).apply(); refresh() }
         }
         titleRow.addView(foldBtn)
         titleRow.addView(Button(this).apply {
-            text = "✕关闭"; textSize = 13f
+            text = "✕关闭"; textSize = 13f; minWidth = 0; minimumWidth = 0
+            setPadding(dp(6), 0, dp(6), 0)
+            layoutParams = LinearLayout.LayoutParams(dp(64),
+                LinearLayout.LayoutParams.WRAP_CONTENT)
             setTextColor(Color.rgb(183, 28, 28))
             setOnClickListener {
                 stopService(Intent(this@OverlayService, FrameWatchService::class.java))
@@ -266,22 +346,32 @@ class OverlayService : Service() {
         scrollBox = ScrollView(this).apply {
             addView(contentTv)
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                (resources.displayMetrics.density * 240).toInt())
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         }
         panel.addView(scrollBox)
-        root = panel
+        val frame = FrameLayout(this)
+        frame.addView(panel, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT))
+        frame.addView(cornerHandle("↖", left = true, top = true))
+        frame.addView(cornerHandle("↗", left = false, top = true))
+        frame.addView(cornerHandle("↙", left = true, top = false))
+        frame.addView(cornerHandle("↘", left = false, top = false))
+        root = frame
         val prefs = getSharedPreferences("overlay", MODE_PRIVATE)
         collapsed = prefs.getBoolean("collapsed", false)
-        val p = WindowManager.LayoutParams(panelWidth(),
-            WindowManager.LayoutParams.WRAP_CONTENT,
+        panelW = prefs.getInt("w", 0); panelH = prefs.getInt("h", 0)
+        if (panelW <= 0) panelW = defaultW()
+        if (panelH <= 0) panelH = defaultH()
+        val p = WindowManager.LayoutParams(panelW,
+            if (collapsed) WindowManager.LayoutParams.WRAP_CONTENT else panelH,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
         p.gravity = Gravity.TOP or Gravity.START
         p.x = prefs.getInt("x", (resources.displayMetrics.widthPixels * 0.11).toInt())
         p.y = prefs.getInt("y", (resources.displayMetrics.heightPixels * 0.08).toInt())
         params = p
-        wm?.addView(panel, p)
+        wm?.addView(frame, p)
         registerReceiver(rx, IntentFilter().apply {
             addAction(FrameWatchService.ACTION_DECISION)
             addAction(FrameWatchService.ACTION_SO_STATUS)
