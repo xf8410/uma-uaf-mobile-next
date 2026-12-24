@@ -211,9 +211,35 @@ fn int_array(v: Option<&Value>, len: usize, lo: i64, hi: i64) -> bool {
 /// - lianghua：卡组含 30188/10104 时取其 evaluation_info
 ///   story_step=已用出行、is_outing 或 story_step>0 为已解锁 stage2，
 ///   否则 stage0；无凉花卡为 0/0（非卡人头口径）。
-/// - uaf_rankGainIncreased（上回合未训练）：仅 turn<=1 可由开局
-///   确定为 false；中途首帧无跨帧证据不派生（so 3.32.10 跨帧补）。
+///   候选口径待核（2026-12-25 t34 帧）：story_step=5 时出行命令
+///   401 仍 is_enable=1，story_step 可能含点击/解锁段（used=step-2）；
+///   无下一帧实物不改映射，见 UAF-T34-FRAME.md。
+/// - uaf_rankGainIncreased（上回合未训练）：turn<=1 确定 false；
+///   其余跨帧派生（与 so 3.32.10 同口径）：上一帧 turn-1 且三色
+///   等级总和未涨=true、涨了=false；中途首帧无证据不派生。
 /// - persons：evaluation 羁绊 + home tips_event_partner 标记 hint。
+
+/// 跨帧 rankGain 证据：(turn, 三色等级总和, 该帧 rankGain)。
+static PREV_FRAME: Mutex<Option<(i64, i64, Option<bool>)>> = Mutex::new(None);
+
+fn derive_rank_gain(
+    prev: Option<(i64, i64, Option<bool>)>,
+    turn: i64,
+    level_sum: i64,
+) -> Option<bool> {
+    if turn <= 1 {
+        return Some(false);
+    }
+    let (prev_turn, prev_sum, prev_flag) = prev?;
+    if prev_turn == turn {
+        prev_flag
+    } else if prev_turn == turn - 1 {
+        Some(level_sum <= prev_sum)
+    } else {
+        None
+    }
+}
+
 pub fn normalize_raw_frame(frame_json: &str) -> String {
     let Ok(mut root) = serde_json::from_str::<Value>(frame_json) else {
         return frame_json.to_string();
@@ -297,9 +323,27 @@ pub fn normalize_raw_frame(frame_json: &str) -> String {
             obj.entry("lianghua_outgoingStage").or_insert(json!(stage));
         }
     }
-    if !obj.contains_key("uaf_rankGainIncreased") {
-        if let Some(turn) = obj.get("baseGame").and_then(|b| b.get("turn")).and_then(Value::as_i64) {
-            if turn <= 1 { obj.insert("uaf_rankGainIncreased".into(), json!(false)); }
+    {
+        let turn = obj.get("baseGame").and_then(|b| b.get("turn")).and_then(Value::as_i64);
+        let level_sum = obj.get("uaf_trainingLevel").and_then(Value::as_array)
+            .filter(|a| a.len() == 15 && a.iter().all(|x| x.as_i64().is_some()))
+            .map(|a| a.iter().filter_map(Value::as_i64).sum::<i64>());
+        if let (Some(turn), Some(level_sum)) = (turn, level_sum) {
+            let existing = obj.get("uaf_rankGainIncreased").and_then(Value::as_bool);
+            let flag = existing.or_else(|| {
+                let prev = PREV_FRAME.lock().ok().and_then(|s| *s);
+                derive_rank_gain(prev, turn, level_sum)
+            });
+            if let Some(flag) = flag {
+                obj.entry("uaf_rankGainIncreased").or_insert(json!(flag));
+            }
+            if let Ok(mut slot) = PREV_FRAME.lock() {
+                let keep = match *slot {
+                    Some((t, _, f)) if t == turn => flag.or(f),
+                    _ => flag,
+                };
+                *slot = Some((turn, level_sum, keep));
+            }
         }
     }
     if !obj.contains_key("persons") && !evals.is_empty() {
@@ -359,6 +403,38 @@ pub fn classify_frame(frame_json: &str) -> Result<FrameClass, String> {
             turn: turn.unwrap_or(-1),
             reason: "islegal=false（事件/比赛/结算中间态），本帧不决策".to_string(),
         });
+    }
+    // 中间态帧（2026-12-25 t34 实物）：五项训练命令全 is_enable=0、
+    // 人头全空、仅出行命令 401 启用——事件/出行流程中，不是决策点。
+    // 旧逻辑会拿空人头分布出推荐，或因 rankGain 缺失误报帧不齐全。
+    if let Some(cmds) = obj.get("raw_scenario")
+        .and_then(|r| r.get("home_info"))
+        .and_then(|h| h.get("command_info_array"))
+        .and_then(Value::as_array)
+    {
+        let trainings: Vec<&Value> = cmds.iter().filter(|c| {
+            c.get("command_id").and_then(Value::as_i64)
+                .is_some_and(|cid| (2101..=2305).contains(&cid) && (1..=5).contains(&(cid % 100)))
+        }).collect();
+        if trainings.len() == 5
+            && trainings.iter().all(|c| c.get("is_enable").and_then(Value::as_i64) == Some(0))
+        {
+            return Ok(FrameClass::Info {
+                turn: turn.unwrap_or(-1),
+                reason: "五项训练全 is_enable=0（事件/出行中间态），本帧不决策，等下一决策帧".to_string(),
+            });
+        }
+    }
+    // 无 raw 时的兜底：决策点 6 张卡必分布在五槽，全空必是中间态。
+    if let Some(dist) = obj.get("personDistribution").and_then(Value::as_array) {
+        if dist.len() == 5
+            && dist.iter().all(|r| r.as_array().is_some_and(|a| a.is_empty()))
+        {
+            return Ok(FrameClass::Info {
+                turn: turn.unwrap_or(-1),
+                reason: "personDistribution 五槽全空（中间态），本帧不决策，等下一决策帧".to_string(),
+            });
+        }
     }
     if !int_array(base.get("cardId"), 6, 1, i64::MAX) {
         problems.push("baseGame.cardId 应为 6 张卡".to_string());
@@ -618,6 +694,54 @@ mod tests {
         assert_eq!(n["uaf_rankGainIncreased"], json!(false));
         assert_eq!(n["persons"][0]["is_hint"], json!(true));
         assert_eq!(classify_frame(&f.to_string()), Ok(FrameClass::Turn));
+    }
+
+    #[test]
+    fn t34_intermediate_frame_info_and_buff_derived() {
+        // 真机 frame-t34-2 形态（脱敏构造）：三色总和 164/131/230，
+        // effected stance 仅 103 remain1，相谈 0，凉花 story_step=5，
+        // 五项训练全 is_enable=0 人头全空、出行 401 启用。
+        let levels = json!([23,35,27,47,32,16,35,21,28,31,49,52,42,31,56]);
+        let cmds: Vec<Value> = [2301, 2202, 2203, 2304, 2305].iter().map(|cid| json!({
+            "command_id": cid, "is_enable": 0,
+            "training_partner_array": [], "tips_event_partner_array": []
+        })).chain([json!({"command_id": 401, "is_enable": 1,
+            "training_partner_array": [], "tips_event_partner_array": []})]).collect();
+        let f = json!({
+            "baseGame": {"scenarioId":7,"turn":34,"cardId":[30188,30311,30165,30322,30264,30289]},
+            "uaf_trainingColor":[3,2,2,3,3],
+            "uaf_trainingLevel":levels,
+            "uaf_winHistory":vec![0;75],
+            "uaf_xiangtanRemain":0,
+            "raw_scenario":{
+                "sport_data_set":{"effected_stance_array":[{"stance_id":103,"remain_count":1}]},
+                "home_info":{"command_info_array":cmds},
+                "chara_subset":{"evaluation_info_array":[
+                    {"target_id":1,"evaluation":100,"is_outing":1,"story_step":5}
+                ]}
+            }
+        });
+        let n: Value = serde_json::from_str(&normalize_raw_frame(&f.to_string())).unwrap();
+        assert_eq!(n["uaf_buffActivated"], json!([3,2,4]));
+        assert_eq!(n["uaf_buffNum"], json!([1,0,0]));
+        assert_eq!(n["lianghua_outgoingStage"], json!(2));
+        match classify_frame(&f.to_string()) {
+            Ok(FrameClass::Info { turn, reason }) => {
+                assert_eq!(turn, 34);
+                assert!(reason.contains("中间态"), "{reason}");
+            }
+            other => panic!("应为 Info 中间态，实际 {other:?}"),
+        }
+    }
+
+    #[test]
+    fn rank_gain_cross_frame_derivation() {
+        assert_eq!(derive_rank_gain(None, 1, 15), Some(false));
+        assert_eq!(derive_rank_gain(None, 34, 525), None);
+        assert_eq!(derive_rank_gain(Some((33, 525, None)), 34, 525), Some(true));
+        assert_eq!(derive_rank_gain(Some((33, 500, None)), 34, 525), Some(false));
+        assert_eq!(derive_rank_gain(Some((34, 525, Some(true))), 34, 525), Some(true));
+        assert_eq!(derive_rank_gain(Some((30, 500, None)), 34, 525), None);
     }
 
     #[test]
