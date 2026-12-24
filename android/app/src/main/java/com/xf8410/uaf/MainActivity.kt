@@ -7,7 +7,7 @@ import android.os.Bundle
 import android.os.Environment
 import android.provider.Settings
 import android.widget.*
-/** 主界面 v0.3.4：真引擎 + 档位 + 自动拉起游戏 + 双目录监听 +
+/** 主界面 v0.3.6：真引擎 + 档位 + 自动拉起游戏 + 双目录监听 +
  *  样本帧试算。点「启动游戏」只拉起日服 App 本体并自动开 UAF 帧
  *  开关+监听，不自动进剧本、不点训练、不执行任何游戏动作，
  *  推荐照着手动点。档位 search_n：8192 上游生产同档（默认，8核）
@@ -62,7 +62,7 @@ class MainActivity : Activity() {
         AppLog.log("app", AppLog.version() + " 主界面打开 档位=${Engine.searchN}" +
             " 日志目录=Download/uma_so/uaf/logs/（无权限回退内部目录）")
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(32, 32, 32, 32) }
-        status = TextView(this).apply { textSize = 18f; text = "引擎初始化中…（v0.3.4）" }
+        status = TextView(this).apply { textSize = 18f; text = "引擎初始化中…（v0.3.6）" }
         root.addView(status)
         soStatus = TextView(this).apply { textSize = 16f
             text = "UAF 帧：点「启动游戏」或「启动监听+悬浮窗」后自动查 /uaf/status 开 /uaf-on（与 matsuri-on 分开），不用手动开浏览器；so 3.32.9 待真机冒烟，未验证别用主号" }
