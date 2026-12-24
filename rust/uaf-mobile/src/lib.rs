@@ -735,6 +735,39 @@ mod tests {
     }
 
     #[test]
+    fn t33_decision_frame_distribution_derived() {
+        // 真机 frame-t33-1 形态：决策帧 is_enable=1，速槽 partners
+        // [2,6,103]、智槽 [1,3,4,5]，颜色 [3,1,1,1,2]，相谈 0。
+        let levels = json!([23,35,27,47,32,16,35,21,28,31,49,52,42,31,56]);
+        let f = json!({
+            "baseGame": {"scenarioId":7,"turn":33,"cardId":[30188,30311,30165,30322,30264,30289]},
+            "uaf_trainingColor":[3,1,1,1,2],
+            "uaf_trainingLevel":levels,
+            "uaf_winHistory":vec![0;75],
+            "uaf_xiangtanRemain":0,
+            "raw_scenario":{
+                "sport_data_set":{"effected_stance_array":[{"stance_id":103,"remain_count":1}]},
+                "home_info":{"command_info_array":[
+                    {"command_id":2301,"is_enable":1,"training_partner_array":[2,6,103],"tips_event_partner_array":[2,6]},
+                    {"command_id":2102,"is_enable":1,"training_partner_array":[],"tips_event_partner_array":[]},
+                    {"command_id":2103,"is_enable":1,"training_partner_array":[],"tips_event_partner_array":[]},
+                    {"command_id":2104,"is_enable":1,"training_partner_array":[],"tips_event_partner_array":[]},
+                    {"command_id":2205,"is_enable":1,"training_partner_array":[1,3,4,5],"tips_event_partner_array":[3,4,5]}
+                ]},
+                "chara_subset":{"evaluation_info_array":[
+                    {"target_id":1,"evaluation":100,"is_outing":1,"story_step":5}
+                ]}
+            }
+        });
+        let n: Value = serde_json::from_str(&normalize_raw_frame(&f.to_string())).unwrap();
+        assert_eq!(n["personDistribution"], json!([[1,5,103],[],[],[],[0,2,3,4]]));
+        assert_eq!(n["uaf_buffActivated"], json!([3,2,4]));
+        assert_eq!(n["uaf_buffNum"], json!([1,0,0]));
+        assert_eq!(n["persons"][0]["is_hint"], json!(false));
+        assert_eq!(n["persons"][1]["is_hint"], json!(true));
+    }
+
+    #[test]
     fn rank_gain_cross_frame_derivation() {
         assert_eq!(derive_rank_gain(None, 1, 15), Some(false));
         assert_eq!(derive_rank_gain(None, 34, 525), None);

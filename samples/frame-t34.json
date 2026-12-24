@@ -1,0 +1,1257 @@
+{
+ "baseGame": {
+  "cardId": [
+   30188,
+   30311,
+   30165,
+   30322,
+   30264,
+   30289
+  ],
+  "fiveStatus": [
+   812,
+   446,
+   382,
+   553,
+   626
+  ],
+  "fiveStatusLimit": [
+   1765,
+   1500,
+   1519,
+   1519,
+   1300
+  ],
+  "maxVital": 112,
+  "motivation": 5,
+  "playing_state": 1,
+  "scenarioId": 7,
+  "skillPt": 1408,
+  "turn": 34,
+  "umaId": 100301,
+  "vital": 94
+ },
+ "raw_scenario": {
+  "chara_subset": {
+   "chara_effect_id_array": [
+    40,
+    41,
+    42,
+    43
+   ],
+   "evaluation_info_array": [
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 1,
+     "story_step": 5,
+     "target_id": 1,
+     "training_partner_id": 1
+    },
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 2,
+     "training_partner_id": 2
+    },
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 3,
+     "training_partner_id": 3
+    },
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 4,
+     "training_partner_id": 4
+    },
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 5,
+     "training_partner_id": 5
+    },
+    {
+     "evaluation": 100,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 6,
+     "training_partner_id": 6
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 101,
+     "training_partner_id": 101
+    },
+    {
+     "evaluation": 38,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 102,
+     "training_partner_id": 102
+    },
+    {
+     "evaluation": 18,
+     "group_outing_info_array": [],
+     "is_appear": 1,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 103,
+     "training_partner_id": 103
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 104,
+     "training_partner_id": 104
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 106,
+     "training_partner_id": 106
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 108,
+     "training_partner_id": 108
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 109,
+     "training_partner_id": 109
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 110,
+     "training_partner_id": 110
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 112,
+     "training_partner_id": 112
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 113,
+     "training_partner_id": 113
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 114,
+     "training_partner_id": 114
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 115,
+     "training_partner_id": 115
+    },
+    {
+     "evaluation": 0,
+     "group_outing_info_array": [],
+     "is_appear": 0,
+     "is_outing": 0,
+     "story_step": 0,
+     "target_id": 116,
+     "training_partner_id": 116
+    }
+   ],
+   "guest_outing_info_array": [],
+   "skill_tips_array": [
+    {
+     "group_id": 20001,
+     "level": 4,
+     "rarity": 1
+    },
+    {
+     "group_id": 20003,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20006,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20014,
+     "level": 4,
+     "rarity": 1
+    },
+    {
+     "group_id": 20016,
+     "level": 2,
+     "rarity": 1
+    },
+    {
+     "group_id": 20018,
+     "level": 1,
+     "rarity": 1
+    },
+    {
+     "group_id": 20019,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20023,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20026,
+     "level": 1,
+     "rarity": 1
+    },
+    {
+     "group_id": 20033,
+     "level": 4,
+     "rarity": 1
+    },
+    {
+     "group_id": 20038,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20045,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20046,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20049,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20050,
+     "level": 1,
+     "rarity": 1
+    },
+    {
+     "group_id": 20051,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20058,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20072,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20073,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20108,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20110,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20113,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20114,
+     "level": 2,
+     "rarity": 1
+    },
+    {
+     "group_id": 20118,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20159,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20160,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20161,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20161,
+     "level": 2,
+     "rarity": 2
+    },
+    {
+     "group_id": 20166,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20168,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20201,
+     "level": 4,
+     "rarity": 1
+    },
+    {
+     "group_id": 20210,
+     "level": 3,
+     "rarity": 2
+    },
+    {
+     "group_id": 20225,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20239,
+     "level": 4,
+     "rarity": 1
+    },
+    {
+     "group_id": 20255,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20280,
+     "level": 2,
+     "rarity": 1
+    },
+    {
+     "group_id": 20280,
+     "level": 3,
+     "rarity": 2
+    },
+    {
+     "group_id": 20295,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20324,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20331,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20341,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20344,
+     "level": 5,
+     "rarity": 2
+    },
+    {
+     "group_id": 20363,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20365,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20384,
+     "level": 2,
+     "rarity": 1
+    },
+    {
+     "group_id": 20386,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20407,
+     "level": 5,
+     "rarity": 1
+    },
+    {
+     "group_id": 20408,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20412,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20418,
+     "level": 2,
+     "rarity": 2
+    },
+    {
+     "group_id": 20420,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 20446,
+     "level": 2,
+     "rarity": 1
+    },
+    {
+     "group_id": 21002,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 21040,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 90014,
+     "level": 3,
+     "rarity": 1
+    },
+    {
+     "group_id": 90077,
+     "level": 1,
+     "rarity": 1
+    }
+   ],
+   "support_card_array": [
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 1,
+     "rental_type": 0,
+     "support_card_id": 30188
+    },
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 2,
+     "rental_type": 0,
+     "support_card_id": 30311
+    },
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 3,
+     "rental_type": 0,
+     "support_card_id": 30165
+    },
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 4,
+     "rental_type": 0,
+     "support_card_id": 30322
+    },
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 5,
+     "rental_type": 0,
+     "support_card_id": 30264
+    },
+    {
+     "exp": 118185,
+     "is_rental": false,
+     "limit_break_count": 4,
+     "owner_viewer_id": "[REDACTED]",
+     "position": 6,
+     "rental_type": 0,
+     "support_card_id": 30289
+    }
+   ],
+   "training_level_info_array": [
+    {
+     "command_id": 601,
+     "level": 5
+    },
+    {
+     "command_id": 602,
+     "level": 5
+    },
+    {
+     "command_id": 603,
+     "level": 5
+    },
+    {
+     "command_id": 604,
+     "level": 5
+    },
+    {
+     "command_id": 605,
+     "level": 5
+    },
+    {
+     "command_id": 2101,
+     "level": 2
+    },
+    {
+     "command_id": 2102,
+     "level": 3
+    },
+    {
+     "command_id": 2103,
+     "level": 2
+    },
+    {
+     "command_id": 2104,
+     "level": 4
+    },
+    {
+     "command_id": 2105,
+     "level": 3
+    },
+    {
+     "command_id": 2201,
+     "level": 1
+    },
+    {
+     "command_id": 2202,
+     "level": 3
+    },
+    {
+     "command_id": 2203,
+     "level": 2
+    },
+    {
+     "command_id": 2204,
+     "level": 2
+    },
+    {
+     "command_id": 2205,
+     "level": 3
+    },
+    {
+     "command_id": 2301,
+     "level": 4
+    },
+    {
+     "command_id": 2302,
+     "level": 5
+    },
+    {
+     "command_id": 2303,
+     "level": 4
+    },
+    {
+     "command_id": 2304,
+     "level": 3
+    },
+    {
+     "command_id": 2305,
+     "level": 5
+    }
+   ]
+  },
+  "home_info": {
+   "available_continue_num": 15,
+   "available_free_continue_num": 1,
+   "command_info_array": [
+    {
+     "command_id": 2301,
+     "command_type": 1,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 4,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 2202,
+     "command_type": 1,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 3,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 2203,
+     "command_type": 1,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 2,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 2304,
+     "command_type": 1,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 3,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 2305,
+     "command_type": 1,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 5,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 301,
+     "command_type": 3,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 0,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 390,
+     "command_type": 3,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 0,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 401,
+     "command_type": 4,
+     "failure_rate": 0,
+     "is_enable": 1,
+     "level": 0,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 701,
+     "command_type": 7,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 0,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    },
+    {
+     "command_id": 801,
+     "command_type": 8,
+     "failure_rate": 0,
+     "is_enable": 0,
+     "level": 0,
+     "params_inc_dec_info_array": null,
+     "sub_command_partner_array": [],
+     "tips_event_partner_array": [],
+     "training_partner_array": []
+    }
+   ],
+   "continue_unlock_flag": true,
+   "disable_command_id_array": [],
+   "disable_command_info_array": [],
+   "disable_race_turn_array": [],
+   "free_continue_num": 1,
+   "free_continue_time": 1796135661,
+   "race_entry_restriction": 0,
+   "shortened_race_state": 4,
+   "special_home_id": 0,
+   "training_bonus_remain_turn_num": 0
+  },
+  "sport_data_set": {
+   "command_info_array": [
+    {
+     "command_id": 2301,
+     "command_type": 1,
+     "gain_sport_rank_array": [
+      {
+       "command_id": 2301,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2304,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2305,
+       "gain_rank": 3
+      }
+     ],
+     "params_inc_dec_info_array": [
+      {
+       "target_type": 1,
+       "value": 10
+      },
+      {
+       "target_type": 3,
+       "value": 2
+      },
+      {
+       "target_type": 30,
+       "value": 23
+      },
+      {
+       "target_type": 4,
+       "value": 4
+      },
+      {
+       "target_type": 5,
+       "value": 5
+      },
+      {
+       "target_type": 2,
+       "value": 2
+      }
+     ]
+    },
+    {
+     "command_id": 2202,
+     "command_type": 1,
+     "gain_sport_rank_array": [
+      {
+       "command_id": 2202,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2203,
+       "gain_rank": 3
+      }
+     ],
+     "params_inc_dec_info_array": [
+      {
+       "target_type": 2,
+       "value": 5
+      },
+      {
+       "target_type": 4,
+       "value": 2
+      },
+      {
+       "target_type": 30,
+       "value": 22
+      },
+      {
+       "target_type": 3,
+       "value": 3
+      },
+      {
+       "target_type": 1,
+       "value": 2
+      },
+      {
+       "target_type": 5,
+       "value": 2
+      }
+     ]
+    },
+    {
+     "command_id": 2203,
+     "command_type": 1,
+     "gain_sport_rank_array": [
+      {
+       "command_id": 2203,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2202,
+       "gain_rank": 3
+      }
+     ],
+     "params_inc_dec_info_array": [
+      {
+       "target_type": 2,
+       "value": 5
+      },
+      {
+       "target_type": 3,
+       "value": 4
+      },
+      {
+       "target_type": 30,
+       "value": 22
+      },
+      {
+       "target_type": 1,
+       "value": 2
+      },
+      {
+       "target_type": 4,
+       "value": 2
+      },
+      {
+       "target_type": 5,
+       "value": 2
+      }
+     ]
+    },
+    {
+     "command_id": 2304,
+     "command_type": 1,
+     "gain_sport_rank_array": [
+      {
+       "command_id": 2304,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2301,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2305,
+       "gain_rank": 3
+      }
+     ],
+     "params_inc_dec_info_array": [
+      {
+       "target_type": 1,
+       "value": 6
+      },
+      {
+       "target_type": 3,
+       "value": 2
+      },
+      {
+       "target_type": 4,
+       "value": 7
+      },
+      {
+       "target_type": 30,
+       "value": 23
+      },
+      {
+       "target_type": 5,
+       "value": 5
+      },
+      {
+       "target_type": 2,
+       "value": 2
+      }
+     ]
+    },
+    {
+     "command_id": 2305,
+     "command_type": 1,
+     "gain_sport_rank_array": [
+      {
+       "command_id": 2305,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2301,
+       "gain_rank": 3
+      },
+      {
+       "command_id": 2304,
+       "gain_rank": 3
+      }
+     ],
+     "params_inc_dec_info_array": [
+      {
+       "target_type": 1,
+       "value": 5
+      },
+      {
+       "target_type": 5,
+       "value": 7
+      },
+      {
+       "target_type": 30,
+       "value": 23
+      },
+      {
+       "target_type": 4,
+       "value": 4
+      },
+      {
+       "target_type": 2,
+       "value": 2
+      },
+      {
+       "target_type": 3,
+       "value": 2
+      }
+     ]
+    }
+   ],
+   "compe_effect_id_array": [
+    1021,
+    2021,
+    3021
+   ],
+   "competition_result_array": [
+    {
+     "compe_type": 1,
+     "result_state": 1,
+     "win_command_id_array": [
+      2101,
+      2102,
+      2103,
+      2104,
+      2105,
+      2201,
+      2202,
+      2203,
+      2204,
+      2205,
+      2301,
+      2302,
+      2303,
+      2304,
+      2305
+     ]
+    }
+   ],
+   "effected_item_id_array": [],
+   "effected_stance_array": [
+    {
+     "remain_count": 1,
+     "stance_id": 103
+    }
+   ],
+   "item_id_array": [],
+   "training_array": [
+    {
+     "command_id": 2101,
+     "command_type": 1,
+     "sport_rank": 23
+    },
+    {
+     "command_id": 2102,
+     "command_type": 1,
+     "sport_rank": 35
+    },
+    {
+     "command_id": 2103,
+     "command_type": 1,
+     "sport_rank": 27
+    },
+    {
+     "command_id": 2104,
+     "command_type": 1,
+     "sport_rank": 47
+    },
+    {
+     "command_id": 2105,
+     "command_type": 1,
+     "sport_rank": 32
+    },
+    {
+     "command_id": 2201,
+     "command_type": 1,
+     "sport_rank": 16
+    },
+    {
+     "command_id": 2202,
+     "command_type": 1,
+     "sport_rank": 35
+    },
+    {
+     "command_id": 2203,
+     "command_type": 1,
+     "sport_rank": 21
+    },
+    {
+     "command_id": 2204,
+     "command_type": 1,
+     "sport_rank": 28
+    },
+    {
+     "command_id": 2205,
+     "command_type": 1,
+     "sport_rank": 31
+    },
+    {
+     "command_id": 2301,
+     "command_type": 1,
+     "sport_rank": 49
+    },
+    {
+     "command_id": 2302,
+     "command_type": 1,
+     "sport_rank": 52
+    },
+    {
+     "command_id": 2303,
+     "command_type": 1,
+     "sport_rank": 42
+    },
+    {
+     "command_id": 2304,
+     "command_type": 1,
+     "sport_rank": 31
+    },
+    {
+     "command_id": 2305,
+     "command_type": 1,
+     "sport_rank": 56
+    }
+   ],
+   "training_gain_rank_array": [
+    {
+     "command_id": 2101,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2102,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2103,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2104,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2105,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2201,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2202,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2203,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2204,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2205,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2301,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2302,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2303,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2304,
+     "gain_rank": 3
+    },
+    {
+     "command_id": 2305,
+     "gain_rank": 3
+    }
+   ]
+  }
+ },
+ "uaf_trainingColor": [
+  3,
+  2,
+  2,
+  3,
+  3
+ ],
+ "uaf_trainingLevel": [
+  23,
+  35,
+  27,
+  47,
+  32,
+  16,
+  35,
+  21,
+  28,
+  31,
+  49,
+  52,
+  42,
+  31,
+  56
+ ],
+ "uaf_winHistory": [
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "uaf_xiangtanRemain": 0
+}
