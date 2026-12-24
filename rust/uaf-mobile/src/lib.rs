@@ -116,8 +116,9 @@ fn load_distilled_if_enabled(
     let policy = DistilledPolicy::load_optional(data_dir)
         .context("载入蒸馏残差头失败")?
         .ok_or_else(|| anyhow::anyhow!("use_distilled=true 但 distilled_apex.toml 缺失"))?;
-    if policy.state_path_is_dead() {
-        anyhow::bail!("distilled_apex.toml 状态通路 w_state 全零，权重退化，拒绝启用");
+    // 上游 8fe7865 已删 state_path_is_dead()；用全零策略等值判退化
+    if *policy == DistilledPolicy::zeros() {
+        anyhow::bail!("distilled_apex.toml 权重全零，退化，拒绝启用");
     }
     Ok(Some(policy))
 }
